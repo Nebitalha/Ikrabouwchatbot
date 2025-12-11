@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKRABOUW Chatbot BOOGIE</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Algemene body instellingen */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #121212;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+/* Chat container */
+.chat-container {
+    width: 420px;
+    max-width: 90%;
+    background: #1f1f1f;
+    border: 2px solid #b71c1c;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header met logo */
+.chat-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #b71c1c;
+    color: #fff;
+    padding: 15px 20px;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.chat-header .logo {
+    width: 80px;
+    height: auto;
+    margin-bottom: 10px;
+}
+
+/* Chat berichten container */
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    height: 320px;
+    background: #2a2a2a;
+    color: #fff;
+}
+
+.chat-messages p {
+    margin: 10px 0;
+    line-height: 1.5;
+}
+
+/* Gebruiker berichten */
+.user-message {
+    text-align: right;
+    color: #f06292;
+    font-weight: 600;
+}
+
+/* BOOGIE berichten */
+.bot-message {
+    text-align: left;
+    color: #fff;
+    background: #3a3a3a;
+    padding: 10px 16px;
+    border-radius: 20px;
+    display: inline-block;
+    max-width: 80%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+/* Typing indicator */
+.typing-indicator {
+    display: inline-block;
+    background: #3a3a3a;
+    padding: 10px 16px;
+    border-radius: 20px;
+    max-width: 60px;
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 2px;
+    background-color: #fff;
+    border-radius: 50%;
+    animation: blink 1.4s infinite both;
+}
+
+.dot:nth-child(1) { animation-delay: 0s; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes blink {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+}
+
+/* Chat input */
+.chat-input {
+    display: flex;
+    border-top: 2px solid #b71c1c;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    font-size: 16px;
+    outline: none;
+    background: #2a2a2a;
+    color: #fff;
+    font-weight: 400;
+}
+
+.chat-input input::placeholder { 
+    color: #aaa; 
+}
+
+.chat-input button {
+    background-color: #b71c1c;
+    color: white;
+    border: none;
+    padding: 15px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.chat-input button:hover {
+    background-color: #7f0000;
+    transform: scale(1.05);
+}
+
+/* Suggesties buttons */
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 10px;
+    gap: 8px;
+}
+
+.suggestions button {
+    background: #b71c1c;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s, transform 0.2s;
+    font-weight: 500;
+}
+
+.suggestions button:hover { 
+    background-color: #7f0000;
+    transform: scale(1.05);
+}
+
+/* Contact form styling */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.contact-form.show {
+    opacity: 1;
+}
+
+.contact-form input {
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    background: #3a3a3a;
+    color: #fff;
+}
+
+.contact-form input::placeholder {
+    color: #bbb;
+}
+
+.contact-form button {
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    background-color: #b71c1c;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.contact-form button:hover {
+    background-color: #7f0000;
+}
+
+/* Scrollbar styling */
+.chat-messages::-webkit-scrollbar { width: 6px; }
+.chat-messages::-webkit-scrollbar-thumb { background-color: #b71c1c; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <img src="IKRABOUW LOGO.png" alt="IKRABOUW Logo" class="logo">
+        <div>BOOGIE - IKRABOUW</div>
+    </div>
+    <div class="chat-messages" id="chat"></div>
+    <div class="suggestions" id="suggestions"></div>
+    <div class="chat-input">
+        <input type="text" id="input" placeholder="Typ je vraag..." />
+        <button onclick="sendMessage()">Verstuur</button>
+    </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const suggestionsDiv = document.getElementById('suggestions');
+let suggestions = ["Contact","Offerte","Diensten","Prijs","Locatie","Afspraak","Ervaring","Materialen","Projecten"];
+
+const faq = {
+    "hallo": "Hallo! 😊 Ik ben BOOGIE van IKRABOUW. Hoe kan ik je helpen?",
+    "contact": "Vul je gegevens in het formulier dat verschijnt.",
+    "offerte": "Je kunt een offerte aanvragen door je project te beschrijven, dat kun je doen door contact met ons op te nemen.",
+    "diensten": "Wij bieden timmerwerk, meubelbouw, renovaties, interieurprojecten en houtconstructies aan.",
+    "prijs": "De prijs hangt af van het project. Vraag gerust een gratis offerte aan!",
+    "locatie": "Ons kantoor is gevestigd in Amsterdam, Nederland.",
+    "afspraak": "Maak een afspraak via e-mail, telefoon of door je project hier te beschrijven.",
+    "ervaring": "IKRABOUW heeft 25 jaar ervaring in timmerwerk en houtconstructies en is opgericht in 2008.",
+    "materialen": "We gebruiken hoogwaardige houtsoorten die passen bij je wensen en budget.",
+    "projecten": 'Bekijk onze projecten zoals renovaties, restauraties en horeca-interieurs op onze website <a href="https://www.ikrabouw.com" target="_blank" style="color:#f06292;text-decoration:underline;">Ikrabouw.nl</a>.'
+};
+
+function addMessage(message, className, delay=0){
+    setTimeout(()=>{
+        const p = document.createElement('p');
+        p.className = className;
+        p.innerHTML = message; // innerHTML zodat links klikbaar zijn
+        chat.appendChild(p);
+        chat.scrollTop = chat.scrollHeight;
+    }, delay);
+}
+
+function showTypingIndicator(){
+    const typing = document.createElement('div');
+    typing.className = 'bot-message typing-indicator';
+    typing.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+    chat.appendChild(typing);
+    chat.scrollTop = chat.scrollHeight;
+    return typing;
+}
+
+function updateSuggestions(message){
+    let lower = message.toLowerCase();
+    let newSuggestions = suggestions.filter(s=> s.toLowerCase().includes(lower) || lower.includes(s.toLowerCase()));
+    if(newSuggestions.length === 0) newSuggestions = suggestions.slice(0,5);
+    suggestionsDiv.innerHTML="";
+    newSuggestions.forEach(s=>{
+        const btn=document.createElement('button');
+        btn.textContent=s;
+        btn.onclick=()=>{ addMessage("Jij: "+s,"user-message"); getGPTResponse(s); };
+        suggestionsDiv.appendChild(btn);
+    });
+}
+
+function showSuggestions(){
+    suggestionsDiv.innerHTML="";
+    suggestions.forEach(s=>{
+        const btn=document.createElement('button');
+        btn.textContent=s;
+        btn.onclick=()=>{ addMessage("Jij: "+s,"user-message"); getGPTResponse(s); };
+        suggestionsDiv.appendChild(btn);
+    });
+}
+
+function sendMessage(){
+    const input=document.getElementById('input');
+    const message=input.value.trim();
+    if(!message) return;
+    addMessage("Jij: "+message,"user-message");
+    updateSuggestions(message);
+    getGPTResponse(message);
+    input.value="";
+}
+
+function getGPTResponse(message){
+    const lowerMsg = message.toLowerCase();
+
+    // Direct contactformulier tonen bij Contact
+    if(lowerMsg.includes("contact")){
+        showContactForm();
+        return;
+    }
+
+    const typingIndicator = showTypingIndicator();
+    fetch("http://127.0.0.1:5000/chat", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({message})
+    })
+    .then(res => res.json())
+    .then(data => {
+        typingIndicator.remove();
+        const answer = data.choices[0].message.content;
+        addMessage("BOOGIE: "+answer,"bot-message");
+    })
+    .catch(err => {
+        typingIndicator.remove();
+        let fallback="Sorry, ik begrijp het niet 😅. Ik ben nog aan het leren! Je kunt vragen over diensten, offertes, ervaring, materialen of projecten stellen.";
+        for(const key in faq){ if(lowerMsg.includes(key)){ fallback=faq[key]; break; } }
+        addMessage("BOOGIE: "+fallback,"bot-message");
+        console.error(err);
+    });
+}
+
+// Contactformulier functies met fade
+function showContactForm(){
+    if(document.querySelector('.contact-form')) return;
+
+    const formDiv = document.createElement('div');
+    formDiv.className = "contact-form";
+    formDiv.innerHTML = `
+        <input type="text" id="klant-naam" placeholder="Naam">
+        <input type="email" id="klant-email" placeholder="E-mail">
+        <input type="tel" id="klant-telefoon" placeholder="Telefoon">
+        <button onclick="verzendContact()">Verstuur gegevens</button>
+    `;
+    chat.appendChild(formDiv);
+    setTimeout(()=>{ formDiv.classList.add('show'); }, 50);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function verzendContact(){
+    const naam = document.getElementById('klant-naam').value.trim();
+    const email = document.getElementById('klant-email').value.trim();
+    const telefoon = document.getElementById('klant-telefoon').value.trim();
+
+    if(!naam || !email || !telefoon){
+        alert("Vul al je gegevens in!");
+        return;
+    }
+
+    addMessage(`Jij hebt je contactgegevens gestuurd:\nNaam: ${naam}\nE-mail: ${email}\nTelefoon: ${telefoon}`, "user-message");
+    addMessage("BOOGIE: Bedankt! We nemen zo snel mogelijk contact met je op.", "bot-message");
+
+    const form = document.querySelector('.contact-form');
+    if(form){
+        form.classList.remove('show');
+        setTimeout(()=>{ form.remove(); }, 500);
+    }
+}
+
+document.getElementById('input').addEventListener('keydown',function(e){ if(e.key==='Enter') sendMessage(); });
+
+window.onload=function(){
+    addMessage("Hallo, ik ben BOOGIE van IKRABOUW! 😊","bot-message", 500);
+    addMessage("Ik kan je helpen met offertes, diensten, prijzen, ervaring en meer.","bot-message", 1500);
+    showSuggestions();
+};
+</script>
+
+</body>
+</html>
